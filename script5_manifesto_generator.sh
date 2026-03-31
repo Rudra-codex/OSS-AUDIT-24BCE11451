@@ -1,127 +1,82 @@
 #!/bin/bash
 # ============================================================
 # Script 5: Open Source Manifesto Generator
-# Author: [Your Name] | Registration: [Your Reg No]
-# Course: Open Source Software | Unit: 5
-# Description: Asks the user three interactive questions and
-#              generates a personalised open-source manifesto,
-#              saving it to a .txt file.
-# Concepts: read, string concatenation, file output (>>, >),
-#           date command, aliases (demonstrated via comment)
+# Author: Rudra Litoriya | Roll: 24BCE11514
+# Course: Open Source Software | Software Choice: Git
+# Description: Asks the user 3 questions interactively and
+#              generates a personalised open source manifesto
 # ============================================================
 
-# --- Alias concept demonstration ---
-# In a real interactive shell session, you might use:
-#   alias today='date +"%d %B %Y"'
-# Aliases don't persist inside scripts, but the concept is:
-# they are shorthand names that map to longer commands.
-# We replicate the same idea here with a function:
+# --- Alias concept (demonstrated via comment and function) ---
+# In a real shell session you could set: alias today='date +%d\ %B\ %Y'
+# Here we achieve the same with a variable for portability in scripts
 
-# Function to get today's date in a readable format
-today() {
-    date '+%d %B %Y'
-}
+# Get today's date in readable format
+DATE=$(date '+%d %B %Y')
 
-# ============================================================
-# MAIN SCRIPT BEGINS
-# ============================================================
+# Define output filename using the current username
+OUTPUT="manifesto_$(whoami).txt"
 
-clear  # Clear the screen for a clean presentation
-
-echo "================================================================"
-echo "     THE OPEN SOURCE MANIFESTO GENERATOR"
-echo "     Powered by: Bash + Your Thoughts"
-echo "================================================================"
+echo "=================================================="
+echo "       Open Source Manifesto Generator"
+echo "=================================================="
 echo ""
-echo "  This script will ask you three short questions and craft"
-echo "  a personalised manifesto about what open source means to you."
-echo ""
-echo "  Press ENTER after each answer."
-echo "----------------------------------------------------------------"
+echo "  Answer three questions to generate your personal"
+echo "  open source philosophy statement."
 echo ""
 
-# --- Question 1: An open-source tool they use daily ---
-# 'read -p' displays the prompt on the same line before reading input
+# --- Question 1: Ask for a tool they use daily ---
 read -p "  1. Name one open-source tool you use every day: " TOOL
 
-# --- Question 2: What 'freedom' means to them (one word) ---
-read -p "  2. In one word, what does 'freedom' mean to you?  " FREEDOM
+# --- Question 2: Ask what freedom means to them ---
+read -p "  2. In one word, what does 'freedom' mean to you? " FREEDOM
 
-# --- Question 3: Something they would build and share freely ---
+# --- Question 3: Ask what they would build and share ---
 read -p "  3. Name one thing you would build and share freely: " BUILD
 
 echo ""
-echo "  [Generating your manifesto...]"
+echo "  Generating your manifesto..."
 echo ""
-sleep 1  # Small pause for dramatic effect
 
-# --- Prepare variables for output ---
-DATE=$(today)                           # Use our function (alias equivalent)
-AUTHOR=$(whoami)                        # Get the current Linux username
-OUTPUT="manifesto_${AUTHOR}.txt"        # Output filename with username embedded
+# --- Compose the manifesto by concatenating strings and writing to file ---
+# Using > to create/overwrite the file, then >> to append each line
 
-# --- Compose the manifesto by concatenating strings ---
-# We build the content line by line using >> to append to the file
-# First, > clears (or creates) the file, then >> appends each line
-
-# Clear or create the output file (> overwrites)
-> "$OUTPUT"
-
-# --- Write the manifesto header ---
-echo "================================================================" >> "$OUTPUT"
-echo "           MY OPEN SOURCE MANIFESTO" >> "$OUTPUT"
-echo "           Written by: $AUTHOR" >> "$OUTPUT"
-echo "           Date       : $DATE" >> "$OUTPUT"
-echo "================================================================" >> "$OUTPUT"
+echo "==================================================" > "$OUTPUT"
+echo "       MY OPEN SOURCE MANIFESTO" >> "$OUTPUT"
+echo "       Generated on: $DATE" >> "$OUTPUT"
+echo "       By: $(whoami)" >> "$OUTPUT"
+echo "==================================================" >> "$OUTPUT"
 echo "" >> "$OUTPUT"
 
-# --- Write the main manifesto paragraph using concatenated strings ---
-# String concatenation in bash: just place variables next to text
-PARA1="Every day, I rely on $TOOL — a tool that someone built, shared, and"
-PARA2="gave freely to the world. That act of generosity is not small. It is"
-PARA3="the foundation of modern computing."
-
-PARA4="To me, freedom means $FREEDOM. In the world of software, that freedom"
-PARA5="takes the form of source code — the ability to read what a program does,"
-PARA6="to change it when it falls short, and to share those improvements with"
-PARA7="everyone who comes after you."
-
-PARA8="One day, I intend to build $BUILD and release it under an open-source"
-PARA9="license. Not because I have to, but because I believe knowledge grows"
-PARA10="when it is shared. Standing on the shoulders of giants is only meaningful"
-PARA11="if you reach down and pull the next person up."
-
-# --- Write paragraphs to file ---
-echo "$PARA1" >> "$OUTPUT"
-echo "$PARA2" >> "$OUTPUT"
-echo "$PARA3" >> "$OUTPUT"
+# Main manifesto paragraph — built from user's answers
+echo "  I believe in the power of open source software." >> "$OUTPUT"
 echo "" >> "$OUTPUT"
-echo "$PARA4" >> "$OUTPUT"
-echo "$PARA5" >> "$OUTPUT"
-echo "$PARA6" >> "$OUTPUT"
-echo "$PARA7" >> "$OUTPUT"
+echo "  Every day, I rely on $TOOL — a tool built not by" >> "$OUTPUT"
+echo "  a corporation for profit, but by a community for" >> "$OUTPUT"
+echo "  the common good. To me, freedom means $FREEDOM." >> "$OUTPUT"
+echo "  That is the same freedom that open source gives" >> "$OUTPUT"
+echo "  every developer: the freedom to read, change," >> "$OUTPUT"
+echo "  and share the tools they depend on." >> "$OUTPUT"
 echo "" >> "$OUTPUT"
-echo "$PARA8" >> "$OUTPUT"
-echo "$PARA9" >> "$OUTPUT"
-echo "$PARA10" >> "$OUTPUT"
-echo "$PARA11" >> "$OUTPUT"
+echo "  Inspired by projects like Git — built by Linus" >> "$OUTPUT"
+echo "  Torvalds and shared with the world under the" >> "$OUTPUT"
+echo "  GPL v2 license — I commit to contributing to" >> "$OUTPUT"
+echo "  the open-source community. One day, I will build" >> "$OUTPUT"
+echo "  $BUILD and share it freely, so that others may" >> "$OUTPUT"
+echo "  build on my work just as I have built on theirs." >> "$OUTPUT"
 echo "" >> "$OUTPUT"
+echo "  Standing on the shoulders of giants, I choose" >> "$OUTPUT"
+echo "  to be a giant for the next generation." >> "$OUTPUT"
+echo "" >> "$OUTPUT"
+echo "==================================================" >> "$OUTPUT"
+echo "  Signed: $(whoami) | $DATE" >> "$OUTPUT"
+echo "==================================================" >> "$OUTPUT"
 
-# --- Write the closing ---
-echo "----------------------------------------------------------------" >> "$OUTPUT"
-echo "  Open source is not just a license. It is a philosophy —" >> "$OUTPUT"
-echo "  a belief that the tools of the future should be free." >> "$OUTPUT"
-echo "----------------------------------------------------------------" >> "$OUTPUT"
-echo "" >> "$OUTPUT"
-echo "  Signed: $AUTHOR" >> "$OUTPUT"
-echo "  Date  : $DATE" >> "$OUTPUT"
-echo "================================================================" >> "$OUTPUT"
-
-# --- Confirm the file was saved ---
-echo "----------------------------------------------------------------"
+# --- Confirm the file was saved and display it ---
 echo "  [✔] Manifesto saved to: $OUTPUT"
-echo "----------------------------------------------------------------"
+echo ""
+echo "--- Your Manifesto ---"
 echo ""
 
-# --- Display the full manifesto to the screen ---
+# Display the saved manifesto
 cat "$OUTPUT"

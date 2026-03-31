@@ -1,153 +1,218 @@
-# OSS Audit — Git
-### Open Source Software Capstone Project
-
-| Field | Details |
-|-------|---------|
-| **Student Name** | [Your Name] |
-| **Registration Number** | [Your Reg No] |
-| **Course** | Open Source Software (NGMC) |
-| **Chosen Software** | **Git** — Distributed Version Control System |
-| **License** | GPL v2 (GNU General Public License, Version 2) |
-| **Repository** | https://github.com/git/git |
+# oss-audit-24BCE11451
+# The Open Source Audit — Git
+### Open Source Software (OSS) Capstone Project
+**Course:** Open Source Software | VITyarthi
+**Student Name:** Rudra Litoriya
+**Roll Number:** 24BCE11514
+**Chosen Software:** Git (Licensed under GPL v2)
 
 ---
 
-## About This Project
+## >> About This Project
 
-This repository is the practical deliverable for the **Open Source Audit** capstone project. The audit examines **Git** — the distributed version control system created by Linus Torvalds in 2005. The project covers Git's origin story, license analysis, Linux footprint, FOSS ecosystem mapping, and a comparison against proprietary alternatives.
+This repository is the submission for the **Open Source Audit** capstone project. The project involves a structured audit of **Git** — one of the most widely used open-source tools in the world — covering its origin story, license, Linux footprint, FOSS ecosystem, and a comparison with proprietary alternatives.
 
-The five shell scripts below demonstrate practical Linux command-line skills and are directly tied to concepts from Units 1–5 of the course.
+The repository contains **five shell scripts** that demonstrate practical Linux and bash scripting skills, each tied to a concept from the course.
 
 ---
 
-## Repository Structure
+## >> Repository Structure
 
 ```
 oss-audit-[rollnumber]/
-├── README.md                          ← This file
-├── scripts/
-│   ├── script1_system_identity.sh     ← System Identity Report
-│   ├── script2_package_inspector.sh   ← FOSS Package Inspector
-│   ├── script3_disk_permission_auditor.sh ← Disk & Permission Auditor
-│   ├── script4_log_analyzer.sh        ← Log File Analyzer
-│   └── script5_manifesto_generator.sh ← Open Source Manifesto Generator
-└── report/
-    └── OSS_Audit_Report_Git.pdf       ← Full project report (12–16 pages)
+│
+├── script1_system_identity.sh       # System Identity Report
+├── script2_package_inspector.sh     # FOSS Package Inspector
+├── script3_disk_permission_auditor.sh  # Disk and Permission Auditor
+├── script4_log_analyzer.sh          # Log File Analyzer
+├── script5_manifesto_generator.sh   # Open Source Manifesto Generator
+│
+└── README.md                        
 ```
 
 ---
 
-## Shell Scripts — Descriptions
+## >> Script Descriptions
 
 ### Script 1 — System Identity Report
-**File:** `scripts/script1_system_identity.sh`
+**File:** `script1_system_identity.sh`
 
-Displays a formatted welcome screen with live system information: Linux distribution name, kernel version, logged-in user, home directory, system uptime, and current date/time. Also identifies the OS license (GPL v2) and checks whether Git is installed.
+Displays a formatted welcome screen with key system information including the Linux distribution name, kernel version, currently logged-in user, home directory, system uptime, and current date/time. Also prints a message about the GPL v2 license that covers both Linux and Git.
 
-**Concepts used:** Variables, `echo`, command substitution (`$()`), basic output formatting, `uname`, `whoami`, `uptime`, `date`.
+**Concepts used:** Variables, `echo`, command substitution `$()`, output formatting
 
 ---
 
 ### Script 2 — FOSS Package Inspector
-**File:** `scripts/script2_package_inspector.sh`
+**File:** `script2_package_inspector.sh`
 
-Checks whether Git is installed on the system, retrieves its version and license metadata using `dpkg` or `rpm`, and uses a `case` statement to print a philosophy note about each recognised open-source package.
+Checks whether Git is installed on the system using `dpkg`. If installed, it displays version, maintainer, and homepage details. Uses a `case` statement to print a short philosophy note about Git and other well-known open-source packages.
 
-**Concepts used:** `if-then-else`, `case` statement, `dpkg -s` / `rpm -qi`, pipe with `grep`, `command -v`.
+**Concepts used:** `if-then-else`, `case` statement, `dpkg -l`, `apt-cache show`, `grep`, pipe `|`
 
 ---
 
 ### Script 3 — Disk and Permission Auditor
-**File:** `scripts/script3_disk_permission_auditor.sh`
+**File:** `script3_disk_permission_auditor.sh`
 
-Uses a `for` loop to iterate over six key system directories (`/etc`, `/var/log`, `/home`, `/usr/bin`, `/tmp`, `/usr/share/doc`). Reports permissions, ownership, and disk usage for each. A second section specifically checks for Git's configuration files and install paths.
+Loops through a predefined list of important system directories (`/etc`, `/var/log`, `/home`, `/usr/bin`, `/tmp`) and reports the permissions, owner, group, and disk usage of each. Also checks Git-specific paths like `~/.gitconfig` and `/usr/bin/git`.
 
-**Concepts used:** `for` loop, arrays, `ls -ld`, `du -sh`, `awk`, `cut`, directory existence check (`[ -d ]`).
+**Concepts used:** `for` loop, arrays, `ls -ld`, `du -sh`, `awk`, `cut`, conditional directory checks
 
 ---
 
 ### Script 4 — Log File Analyzer
-**File:** `scripts/script4_log_analyzer.sh`
+**File:** `script4_log_analyzer.sh`
 
-Accepts a log file path and optional keyword as command-line arguments (`$1`, `$2`). Reads the file line by line using a `while read` loop, counts lines matching the keyword (case-insensitive), prints a percentage summary, and displays the last 5 matching lines. Includes a do-while style retry loop for empty files.
+Reads a log file line by line and counts how many lines contain a specified keyword (default: `error`). Includes retry logic if the file is not found, validates for empty files, and prints the last 5 matching lines as a summary.
 
-**Concepts used:** `while IFS= read -r`, `if-then`, counter variables, `$1`/`$2` arguments, `grep -iq`, `tail`, `wc -l`.
-
-**Usage:**
-```bash
-./script4_log_analyzer.sh /var/log/syslog error
-./script4_log_analyzer.sh /var/log/dpkg.log warning
-```
+**Concepts used:** `while read` loop, `if-then`, counter variables, command-line arguments (`$1`, `$2`), `grep`, `tail`, retry loop
 
 ---
 
 ### Script 5 — Open Source Manifesto Generator
-**File:** `scripts/script5_manifesto_generator.sh`
+**File:** `script5_manifesto_generator.sh`
 
-Asks the user three interactive questions using `read -p`, then composes a personalised open-source philosophy statement by concatenating their answers into a multi-paragraph manifesto. Saves the output to `manifesto_<username>.txt` and displays it on screen. Includes a demonstration of the alias concept via a shell function.
+Interactively asks the user three questions about their open-source values, then composes a personalised philosophy statement and saves it to a `.txt` file named after the current user. The manifesto is also printed to the terminal.
 
-**Concepts used:** `read` for user input, string concatenation, file output (`>` and `>>`), `date` command, alias concept (demonstrated via function), `cat`.
-
----
-
-## How to Run the Scripts on Linux
-
-### Prerequisites
-- A Linux system (Ubuntu, Debian, Fedora, RHEL, Arch, or any major distribution)
-- Bash shell (pre-installed on all Linux systems)
-- Git installed (`sudo apt install git` on Debian/Ubuntu)
-
-### Step 1 — Clone the repository
-```bash
-git clone https://github.com/[your-username]/oss-audit-[rollnumber].git
-cd oss-audit-[rollnumber]
-```
-
-### Step 2 — Make scripts executable
-```bash
-chmod +x scripts/*.sh
-```
-
-### Step 3 — Run individual scripts
-
-```bash
-# Script 1: System Identity Report
-bash scripts/script1_system_identity.sh
-
-# Script 2: FOSS Package Inspector
-bash scripts/script2_package_inspector.sh
-
-# Script 3: Disk and Permission Auditor
-bash scripts/script3_disk_permission_auditor.sh
-
-# Script 4: Log File Analyzer (pass a log file and optional keyword)
-bash scripts/script4_log_analyzer.sh /var/log/syslog error
-# Or use a sample log file
-bash scripts/script4_log_analyzer.sh /var/log/dpkg.log warning
-
-# Script 5: Open Source Manifesto Generator (interactive)
-bash scripts/script5_manifesto_generator.sh
-```
-
-### Dependencies
-| Script | External Commands Required |
-|--------|---------------------------|
-| Script 1 | `uname`, `whoami`, `uptime`, `date`, `git` |
-| Script 2 | `git`, `dpkg` (Debian) or `rpm` (RHEL) |
-| Script 3 | `ls`, `du`, `awk`, `cut`, `git` |
-| Script 4 | `grep`, `wc`, `tail` |
-| Script 5 | `date`, `whoami`, `cat` |
-
-All of the above are standard GNU/Linux utilities available on every major distribution. No external packages need to be installed beyond Git itself.
+**Concepts used:** `read` for user input, string concatenation, writing to file with `>` and `>>`, `date` command, `cat`
 
 ---
 
-## Chosen Software — Why Git?
+## >> Dependencies
 
-Git was chosen because it is the single most widely used version control system in the world, and its origin story is one of the most compelling in open-source history. Linus Torvalds created Git in April 2005 after the Linux kernel project lost access to BitKeeper — a proprietary tool it had been using under a free-of-charge licence. When that licence was revoked, Torvalds wrote Git in a matter of weeks, releasing it under GPL v2. Within months, the Linux kernel project had migrated entirely to Git.
+All scripts are written in **bash** and designed for **Ubuntu / Debian Linux**.
 
-Today, Git underlies GitHub, GitLab, Bitbucket, and virtually every modern software development workflow. It is living proof that open-source tools built in response to proprietary failure can not only match but dramatically outperform their commercial predecessors.
+The following tools must be available on your system (all pre-installed on Ubuntu):
+
+| Tool | Purpose | Check if installed |
+|------|---------|-------------------|
+| `bash` | Run the scripts | `bash --version` |
+| `git` | Target software for Scripts 1–3 | `git --version` |
+| `dpkg` | Package inspection in Script 2 | `dpkg --version` |
+| `apt-cache` | Package details in Script 2 | `apt-cache --version` |
+| `lsb_release` | Distro name in Script 1 | `lsb_release -a` |
+| `du`, `df` | Disk usage in Script 3 | built-in |
+| `grep`, `awk`, `cut` | Text processing in Scripts 2–4 | built-in |
+
+To install Git if it is not already present:
+```bash
+sudo apt update
+sudo apt install git
+```
 
 ---
 
-*Submitted as part of the Open Source Software (OSS NGMC) Capstone Project.*
+## >> How to Run the Scripts
+
+### Step 1 — Clone this repository
+```bash
+git clone https://github.com/aaryanmaurya10/oss-audit-24BCE11451.git
+cd oss-audit-24BCE11451
+```
+
+### Step 2 — Make all scripts executable
+```bash
+chmod +x script1_system_identity.sh
+chmod +x script2_package_inspector.sh
+chmod +x script3_disk_permission_auditor.sh
+chmod +x script4_log_analyzer.sh
+chmod +x script5_manifesto_generator.sh
+```
+
+### Step 3 — Run each script
+
+**Script 1 — System Identity Report**
+```bash
+./script1_system_identity.sh
+```
+No arguments needed. Displays system information and license details.
+
+---
+
+**Script 2 — FOSS Package Inspector**
+```bash
+./script2_package_inspector.sh
+```
+No arguments needed. Inspects the `git` package by default.
+
+---
+
+**Script 3 — Disk and Permission Auditor**
+```bash
+./script3_disk_permission_auditor.sh
+```
+No arguments needed. Audits `/etc`, `/var/log`, `/home`, `/usr/bin`, `/tmp`, and Git-specific paths.
+
+---
+
+**Script 4 — Log File Analyzer**
+```bash
+./script4_log_analyzer.sh /var/log/dpkg.log git
+```
+- **Argument 1:** Path to a log file (e.g. `/var/log/dpkg.log`, `/var/log/syslog`)
+- **Argument 2:** Keyword to search for (optional, defaults to `error`)
+
+More examples:
+```bash
+./script4_log_analyzer.sh /var/log/syslog error
+./script4_log_analyzer.sh /var/log/dpkg.log install
+```
+
+---
+
+**Script 5 — Open Source Manifesto Generator**
+```bash
+./script5_manifesto_generator.sh
+```
+Interactive script. You will be prompted to answer 3 questions. Your manifesto will be saved as `manifesto_[yourusername].txt` in the current directory.
+
+---
+
+## >> Notes
+
+- All scripts have been tested on **Ubuntu 22.04 LTS**
+- Scripts must be run on a Linux system — they will not work on Windows CMD or PowerShell
+- Windows users can use **WSL (Windows Subsystem for Linux)** or a virtual machine
+
+---
+
+## 📚 References
+
+- Git Official Website: https://git-scm.com
+- Git Source Code (GitHub): https://github.com/git/git
+- GPL v2 License Text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+- GNU Bash Manual: https://www.gnu.org/software/bash/manual
+- The Linux Command Line (free book): https://linuxcommand.org
+
+---
+drRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRReeeeeeeeeeeeeeeeeeeeeeeeeeeeerrrrrrrr$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$%$$$$$$$$$$$$$$$$$$$$$$$$$44#$eeedeereeeeeeeerrrrrrrrrrrrrrrrrrrrRRe$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$444444444444444444EEEEEEESSSSSSSSSSSSSSSSSSSS4-E+
+*.9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

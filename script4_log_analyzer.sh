@@ -1,112 +1,91 @@
 #!/bin/bash
 # ============================================================
 # Script 4: Log File Analyzer
-# Author: [Your Name] | Registration: [Your Reg No]
-# Course: Open Source Software | Unit: 2 & 5
-# Description: Reads a log file line by line, counts lines
-#              matching a keyword, and prints a summary with
-#              the last 5 matching lines.
-# Usage: ./script4_log_analyzer.sh <logfile> [keyword]
-# Example: ./script4_log_analyzer.sh /var/log/syslog error
+# Author: Rudra Litoriya | Roll: 24BCE11514
+# Course: Open Source Software | Software Choice: Git
+# Description: Reads a log file, counts keyword occurrences,
+#              and shows the last 5 matching lines
+# Usage: ./script4_log_analyzer.sh [logfile] [keyword]
+# Example: ./script4_log_analyzer.sh /var/log/dpkg.log git
 # ============================================================
 
-# --- Command-line arguments ---
-LOGFILE=$1                  # First argument: path to the log file
-KEYWORD=${2:-"error"}       # Second argument: keyword to search (default: "error")
-COUNT=0                     # Counter to track matching lines
-MAX_RETRIES=3               # Maximum retries if file is empty
+# --- Accept log file path as first argument ($1) ---
+LOGFILE=$1
 
-echo "========================================"
-echo "   LOG FILE ANALYZER"
-echo "========================================"
+# --- Accept keyword as second argument, default to 'error' if not given ---
+KEYWORD=${2:-"error"}
+
+# --- Counter to track how many matching lines we find ---
+COUNT=0
+
+echo "=================================================="
+echo "            Log File Analyzer"
+echo "=================================================="
 echo ""
 
-# --- Validate that a log file path was provided ---
+# --- Validate that a log file argument was provided ---
 if [ -z "$LOGFILE" ]; then
-    echo "  [ERROR] No log file specified."
-    echo "  Usage: $0 <logfile> [keyword]"
-    echo "  Example: $0 /var/log/syslog error"
+    echo "  [!] No log file specified."
+    echo "      Usage: $0 <logfile> [keyword]"
+    echo "      Example: $0 /var/log/dpkg.log git"
     exit 1
 fi
 
-# --- Check if the file exists ---
-if [ ! -f "$LOGFILE" ]; then
-    echo "  [ERROR] File not found: $LOGFILE"
-    echo "  Common log files to try:"
-    echo "    /var/log/syslog       (Debian/Ubuntu)"
-    echo "    /var/log/messages     (RHEL/Fedora)"
-    echo "    /var/log/auth.log     (authentication)"
-    echo "    /var/log/dpkg.log     (package manager)"
-    exit 1
-fi
+# --- Retry loop: check if file exists, retry up to 3 times ---
+RETRIES=0
+MAX_RETRIES=3
 
-echo "  Log file : $LOGFILE"
-echo "  Keyword  : '$KEYWORD' (case-insensitive)"
-echo ""
+while [ ! -f "$LOGFILE" ] && [ $RETRIES -lt $MAX_RETRIES ]; do
+    echo "  [!] File not found: $LOGFILE"
+    RETRIES=$((RETRIES + 1))
 
-# --- Do-while style retry loop if the file is empty ---
-# This simulates a retry mechanism for temporarily empty files
-RETRY=0
-while [ ! -s "$LOGFILE" ]; do
-    RETRY=$((RETRY + 1))
-    echo "  [WARNING] File is empty. Retry $RETRY of $MAX_RETRIES..."
-    sleep 1  # Wait 1 second before retrying
-
-    # Exit with message after maximum retries
-    if [ $RETRY -ge $MAX_RETRIES ]; then
-        echo "  [ERROR] File is still empty after $MAX_RETRIES retries. Exiting."
-        exit 1
+    # If we haven't hit max retries, ask for a new path
+    if [ $RETRIES -lt $MAX_RETRIES ]; then
+        read -p "  Enter a valid log file path (attempt $((RETRIES+1))/$MAX_RETRIES): " LOGFILE
     fi
 done
 
-echo "  Scanning log file..."
+# --- If file still not found after retries, exit with error ---
+if [ ! -f "$LOGFILE" ]; then
+    echo "  [✘] Could not find a valid log file after $MAX_RETRIES attempts."
+    echo "      Tip: Try /var/log/dpkg.log or /var/log/syslog"
+    exit 1
+fi
+
+# --- Check if the file is empty ---
+if [ ! -s "$LOGFILE" ]; then
+    echo "  [!] Warning: The file '$LOGFILE' is empty. Nothing to analyze."
+    exit 0
+fi
+
+echo "  Analyzing  : $LOGFILE"
+echo "  Keyword    : '$KEYWORD'"
 echo ""
 
 # --- Read the log file line by line using a while-read loop ---
-# IFS= prevents leading/trailing whitespace stripping
-# -r prevents backslash interpretation
 while IFS= read -r LINE; do
-    # Check if the line contains the keyword (case-insensitive with -i flag)
+
+    # Check if the current line contains the keyword (case-insensitive)
     if echo "$LINE" | grep -iq "$KEYWORD"; then
-        COUNT=$((COUNT + 1))   # Increment counter for each matching line
+        COUNT=$((COUNT + 1))   # Increment counter for each match
     fi
-done < "$LOGFILE"  # Redirect file content into the while loop
 
-# --- Display summary ---
-echo "========================================"
-echo "   ANALYSIS SUMMARY"
-echo "========================================"
+done < "$LOGFILE"   # Feed the file into the while loop
+
+# --- Print the summary ---
+echo "  Result: Keyword '$KEYWORD' found $COUNT time(s) in:"
+echo "  $LOGFILE"
 echo ""
 
-TOTAL_LINES=$(wc -l < "$LOGFILE")
-echo "  Total lines in file    : $TOTAL_LINES"
-echo "  Lines matching keyword : $COUNT"
-
-# Calculate percentage (integer math only in bash)
-if [ "$TOTAL_LINES" -gt 0 ]; then
-    PERCENT=$((COUNT * 100 / TOTAL_LINES))
-    echo "  Match percentage       : ~${PERCENT}%"
-fi
-
-echo ""
-
-# --- Print the last 5 matching lines for context ---
-echo "  LAST 5 MATCHING LINES"
+# --- Show last 5 matching lines for context ---
+echo "  Last 5 matching lines:"
 echo "  ----------------------"
-
-MATCHES=$(grep -i "$KEYWORD" "$LOGFILE" 2>/dev/null)
-
-if [ -n "$MATCHES" ]; then
-    # Pipe the matches through tail to get only the last 5
-    echo "$MATCHES" | tail -5 | while IFS= read -r MATCH_LINE; do
-        # Truncate very long lines at 100 chars for readability
-        echo "  > ${MATCH_LINE:0:100}"
-    done
-else
-    echo "  No lines matched the keyword '$KEYWORD'."
-fi
+grep -i "$KEYWORD" "$LOGFILE" | tail -5 | while IFS= read -r MATCH; do
+    echo "  > $MATCH"
+done
 
 echo ""
-echo "========================================"
-echo "  Scan complete."
-echo "========================================"
+echo "=================================================="
+echo "  Tip: For Git-related logs, try:"
+echo "  $0 /var/log/dpkg.log git"
+echo "=================================================="
